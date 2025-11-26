@@ -5,6 +5,8 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -43,19 +45,28 @@ class UserControllerTest {
     @Test
     @DisplayName("User更新画面")
     @WithMockUser
-    void testGetUser() throws Exception {
+    void testGetList() throws Exception {
         // HTTPリクエストに対するレスポンスの検証
-        MvcResult result = mockMvc.perform(get("/user/update/1/")) // URLにアクセス
-            .andExpect(status().isOk()) // ステータスを確認
-            .andExpect(model().attributeExists("user")) // Modelの内容を確認
+        MvcResult result = mockMvc.perform(get("/user/list")) // URLにアクセス
+            .andExpect(status().isOk())                  // HTTPステータスが200
+            .andExpect(model().attributeExists("userlist"))  // // Modelにuserlistが存在
             .andExpect(model().hasNoErrors()) // Modelのエラー有無の確認
-            .andExpect(view().name("user/update")) // viewの確認
+            .andExpect(view().name("user/list")) // viewの確認
             .andReturn(); // 内容の取得
 
-        // userの検証
-        // Modelからuserを取り出す
-        User user = (User)result.getModelAndView().getModel().get("user");
-        assertEquals(1, user.getId());
-        assertEquals("キラメキ太郎", user.getName());
-    }
+        // Modelからuserlistを取得して内容を検証
+        List<User> userlist = (List<User>) result.getModelAndView().getModel().get("userlist");
+        assertNotNull(userlist);
+        assertEquals(3, userlist.size()); // 件数3件
+
+        // 各Userのidとnameを確認（例）
+        assertEquals(1, userlist.get(0).getId());
+        assertEquals("キラメキ太郎", userlist.get(0).getName());
+
+        assertEquals(2, userlist.get(1).getId());
+        assertEquals("キラメキ次郎", userlist.get(1).getName());
+
+        assertEquals(3, userlist.get(2).getId());
+        assertEquals("キラメキ花子", userlist.get(2).getName());
+        }
 }

@@ -56,21 +56,40 @@ public class UserController {
     
     /** User更新画面を表示 */
     @GetMapping("/update/{id}/")
-    public String getUser(@PathVariable("id") Integer id, Model model) {
-        // Modelに登録
-        model.addAttribute("user", service.getUser(id));
-        // User更新画面に遷移
+    public String getUser(@PathVariable(name = "id", required = false) Integer id, Model model, @ModelAttribute User user) {
+        if (id != null) {
+            // 一覧画面から遷移：指定IDのユーザー情報を取得してセット
+            model.addAttribute("user", service.getUser(id));
+        } else {
+            // postUpdate() から遷移：入力値(user)をそのまま利用
+            model.addAttribute("user", user);
+        }
+        // 更新画面を表示
         return "user/update";
     }
 
+    
     /** User更新処理 */
     @PostMapping("/update/{id}/")
-    public String postUser(User user) {
-        // User登録
+    public String postUpdate(@PathVariable("id") Integer id,  @Validated  User user, BindingResult res, Model model) {
+        if(res.hasErrors()) {
+            // エラーあり
+            return getUser(null, model, user);
+        }
+        // User更新
         service.saveUser(user);
         // 一覧画面にリダイレクト
         return "redirect:/user/list";
     }
+
+//    /** User更新処理 */
+//    @PostMapping("/update/{id}/")
+//    public String postUser(User user) {
+//        // User登録
+//        service.saveUser(user);
+//        // 一覧画面にリダイレクト
+//        return "redirect:/user/list";
+//    }
     
     /** User削除処理 */
     @PostMapping(path="list", params="deleteRun")
